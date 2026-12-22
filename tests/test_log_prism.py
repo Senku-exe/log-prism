@@ -138,6 +138,10 @@ class TestLogPrism(unittest.TestCase):
             ["request ok", "retrying upstream", "timeout calling worker"],
         )
 
+    def test_has_field_command(self) -> None:
+        self.assertEqual(main(["has-field", str(SAMPLE), "latency_ms"]), 0)
+        self.assertEqual(main(["has-field", str(SAMPLE), "no_such_field"]), 1)
+
 
 if __name__ == "__main__":
     unittest.main()
