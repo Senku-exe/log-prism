@@ -148,6 +148,13 @@ class TestLogPrism(unittest.TestCase):
             self.assertEqual(main(["error-count", str(SAMPLE)]), 0)
         self.assertEqual(out.getvalue().strip(), "1")
 
+    def test_version_flag(self) -> None:
+        out = io.StringIO()
+        with self.assertRaises(SystemExit) as ctx, redirect_stdout(out):
+            main(["--version"])
+        self.assertEqual(ctx.exception.code, 0)
+        self.assertIn("log-prism", out.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()
