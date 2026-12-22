@@ -116,6 +116,10 @@ class TestLogPrism(unittest.TestCase):
         with redirect_stdout(out):
             self.assertEqual(main(["levels", str(SAMPLE)]), 0)
         self.assertEqual(out.getvalue().strip().splitlines(), ["error", "info", "warn"])
+        out_j = io.StringIO()
+        with redirect_stdout(out_j):
+            self.assertEqual(main(["levels", str(SAMPLE), "--format", "json"]), 0)
+        self.assertEqual(json.loads(out_j.getvalue()), ["error", "info", "warn"])
 
 
 if __name__ == "__main__":
