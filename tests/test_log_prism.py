@@ -66,6 +66,13 @@ class TestLogPrism(unittest.TestCase):
         with redirect_stdout(io.StringIO()):
             self.assertEqual(main(["summary", str(SAMPLE), "--max-error-rate", "0.1"]), 1)
 
+    def test_summary_markdown_format(self) -> None:
+        out = io.StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(main(["summary", str(SAMPLE), "--format", "markdown"]), 0)
+        self.assertIn("### log-prism summary", out.getvalue())
+        self.assertIn("| `error` | 1 |", out.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()
