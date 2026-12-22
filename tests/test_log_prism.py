@@ -142,6 +142,12 @@ class TestLogPrism(unittest.TestCase):
         self.assertEqual(main(["has-field", str(SAMPLE), "latency_ms"]), 0)
         self.assertEqual(main(["has-field", str(SAMPLE), "no_such_field"]), 1)
 
+    def test_error_count_command(self) -> None:
+        out = io.StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(main(["error-count", str(SAMPLE)]), 0)
+        self.assertEqual(out.getvalue().strip(), "1")
+
 
 if __name__ == "__main__":
     unittest.main()
