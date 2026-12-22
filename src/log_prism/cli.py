@@ -53,6 +53,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     lvl_p = sub.add_parser("levels", help="List sorted unique log severity levels.")
     lvl_p.add_argument("log_file", help="Path to JSONL/NDJSON log file.")
+    lvl_p.add_argument("--format", choices=("text", "json"), default="text", help="Output format.")
     return parser
 
 
@@ -153,8 +154,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.command == "levels":
             records, _ = load_jsonl(args.log_file)
             levels = sorted({str(rec.get("level", "unknown")).lower() for rec in records})
-            for lvl in levels:
-                print(lvl)
+            if args.format == "json":
+                print(json.dumps(levels, indent=2))
+            else:
+                for lvl in levels:
+                    print(lvl)
             return 0
     except LogError as exc:
         print(f"error: {exc}", file=sys.stderr)
