@@ -79,6 +79,12 @@ class TestLogPrism(unittest.TestCase):
             self.assertEqual(main(["count", str(SAMPLE), "--level", "info"]), 0)
         self.assertEqual(out.getvalue().strip(), "2")
 
+    def test_top_errors_command(self) -> None:
+        out = io.StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(main(["top-errors", str(SAMPLE), "--limit", "5"]), 0)
+        self.assertIn("timeout calling worker", out.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()

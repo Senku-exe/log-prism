@@ -34,6 +34,10 @@ def build_parser() -> argparse.ArgumentParser:
     cnt.add_argument("log_file", help="Path to JSONL/NDJSON log file.")
     cnt.add_argument("--level", default=None, help="Match severity level (case-insensitive).")
     cnt.add_argument("--contains", default=None, help="Case-insensitive substring match.")
+
+    top = sub.add_parser("top-errors", help="Group and rank the most frequent error messages.")
+    top.add_argument("log_file", help="Path to JSONL/NDJSON log file.")
+    top.add_argument("--limit", type=int, default=10, help="Maximum unique messages to display.")
     return parser
 
 
@@ -92,6 +96,18 @@ def main(argv: Sequence[str] | None = None) -> int:
             records, _ = load_jsonl(args.log_file)
             matched = filter_records(records, level=args.level, contains=args.contains)
             print(len(matched))
+            return 0
+
+        if args.command == "top-errors":
+            records, _ = load_jsonl(args.log_file)
+            counts: dict[str, int] = {}
+            for rec in records:
+                lvl = str(rec.get("level", "")).lower()
+                if lvl in ("error", "fatal", "critical"):
+                    msg = str(rec.get("msg") or rec.get("message") or "(no message)")
+                    counts[msg] = counts.get(msg, 0) + 1
+            for msg, n in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))[: max(0, args.limit)]:
+                print(f"{n:>4}  {msg}")
             return 0
     except LogError as exc:
         print(f"error: {exc}", file=sys.stderr)
