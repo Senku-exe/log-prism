@@ -29,6 +29,11 @@ def build_parser() -> argparse.ArgumentParser:
     summ.add_argument("--max-error-rate", type=float, default=None, help="Fail with exit 1 if error rate (0.0-1.0) exceeds threshold.")
     summ.add_argument("--format", choices=("text", "json", "markdown"), default="text", help="Output format.")
     summ.add_argument("--strict", action="store_true", help="Fail on malformed JSON lines.")
+
+    cnt = sub.add_parser("count", help="Count matching log records quickly.")
+    cnt.add_argument("log_file", help="Path to JSONL/NDJSON log file.")
+    cnt.add_argument("--level", default=None, help="Match severity level (case-insensitive).")
+    cnt.add_argument("--contains", default=None, help="Case-insensitive substring match.")
     return parser
 
 
@@ -81,6 +86,12 @@ def main(argv: Sequence[str] | None = None) -> int:
                     )
             if args.max_error_rate is not None and summary.error_rate > args.max_error_rate:
                 return 1
+            return 0
+
+        if args.command == "count":
+            records, _ = load_jsonl(args.log_file)
+            matched = filter_records(records, level=args.level, contains=args.contains)
+            print(len(matched))
             return 0
     except LogError as exc:
         print(f"error: {exc}", file=sys.stderr)
