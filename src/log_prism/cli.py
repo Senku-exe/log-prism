@@ -65,6 +65,9 @@ def build_parser() -> argparse.ArgumentParser:
     hf_p = sub.add_parser("has-field", help="Exit 0 if a JSON field exists in any record, else 1.")
     hf_p.add_argument("log_file", help="Path to JSONL/NDJSON log file.")
     hf_p.add_argument("field", help="JSON field name to check.")
+
+    ec_p = sub.add_parser("error-count", help="Print the count of error/fatal/critical records.")
+    ec_p.add_argument("log_file", help="Path to JSONL/NDJSON log file.")
     return parser
 
 
@@ -189,6 +192,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.command == "has-field":
             records, _ = load_jsonl(args.log_file)
             return 0 if any(args.field in rec for rec in records) else 1
+
+        if args.command == "error-count":
+            records, _ = load_jsonl(args.log_file)
+            print(sum(1 for rec in records if str(rec.get("level", "")).lower() in ("error", "fatal", "critical")))
+            return 0
     except LogError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
