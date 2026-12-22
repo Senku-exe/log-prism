@@ -121,6 +121,14 @@ class TestLogPrism(unittest.TestCase):
             self.assertEqual(main(["levels", str(SAMPLE), "--format", "json"]), 0)
         self.assertEqual(json.loads(out_j.getvalue()), ["error", "info", "warn"])
 
+    def test_errors_command(self) -> None:
+        out = io.StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(main(["errors", str(SAMPLE)]), 0)
+        lines = out.getvalue().strip().splitlines()
+        self.assertEqual(len(lines), 1)
+        self.assertIn("timeout calling worker", lines[0])
+
 
 if __name__ == "__main__":
     unittest.main()
