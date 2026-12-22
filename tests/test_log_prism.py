@@ -103,6 +103,14 @@ class TestLogPrism(unittest.TestCase):
         self.assertEqual(len(lines), 2)
         self.assertIn("timeout calling worker", lines[-1])
 
+    def test_head_command(self) -> None:
+        out = io.StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(main(["head", str(SAMPLE), "-n", "2"]), 0)
+        lines = out.getvalue().strip().splitlines()
+        self.assertEqual(len(lines), 2)
+        self.assertIn("request ok", lines[0])
+
 
 if __name__ == "__main__":
     unittest.main()

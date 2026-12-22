@@ -46,6 +46,10 @@ def build_parser() -> argparse.ArgumentParser:
     tail_p = sub.add_parser("tail", help="Print the last N JSONL records.")
     tail_p.add_argument("log_file", help="Path to JSONL/NDJSON log file.")
     tail_p.add_argument("-n", "--lines", type=int, default=10, help="Number of trailing records.")
+
+    head_p = sub.add_parser("head", help="Print the first N JSONL records.")
+    head_p.add_argument("log_file", help="Path to JSONL/NDJSON log file.")
+    head_p.add_argument("-n", "--lines", type=int, default=10, help="Number of leading records.")
     return parser
 
 
@@ -133,6 +137,13 @@ def main(argv: Sequence[str] | None = None) -> int:
             records, _ = load_jsonl(args.log_file)
             n = max(0, args.lines)
             for rec in (records[-n:] if n else []):
+                print(json.dumps(rec, sort_keys=True))
+            return 0
+
+        if args.command == "head":
+            records, _ = load_jsonl(args.log_file)
+            n = max(0, args.lines)
+            for rec in records[:n]:
                 print(json.dumps(rec, sort_keys=True))
             return 0
     except LogError as exc:
