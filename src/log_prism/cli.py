@@ -57,6 +57,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     err_p = sub.add_parser("errors", help="Emit only error/fatal/critical JSONL records.")
     err_p.add_argument("log_file", help="Path to JSONL/NDJSON log file.")
+
+    uniq_p = sub.add_parser("unique", help="List sorted unique string values for a JSON field.")
+    uniq_p.add_argument("log_file", help="Path to JSONL/NDJSON log file.")
+    uniq_p.add_argument("field", help="JSON field name.")
     return parser
 
 
@@ -169,6 +173,13 @@ def main(argv: Sequence[str] | None = None) -> int:
             for rec in records:
                 if str(rec.get("level", "")).lower() in ("error", "fatal", "critical"):
                     print(json.dumps(rec, sort_keys=True))
+            return 0
+
+        if args.command == "unique":
+            records, _ = load_jsonl(args.log_file)
+            values = sorted({str(rec[args.field]) for rec in records if args.field in rec})
+            for val in values:
+                print(val)
             return 0
     except LogError as exc:
         print(f"error: {exc}", file=sys.stderr)

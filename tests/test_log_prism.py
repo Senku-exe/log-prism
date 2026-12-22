@@ -129,6 +129,15 @@ class TestLogPrism(unittest.TestCase):
         self.assertEqual(len(lines), 1)
         self.assertIn("timeout calling worker", lines[0])
 
+    def test_unique_command(self) -> None:
+        out = io.StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(main(["unique", str(SAMPLE), "msg"]), 0)
+        self.assertEqual(
+            out.getvalue().strip().splitlines(),
+            ["request ok", "retrying upstream", "timeout calling worker"],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
