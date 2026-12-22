@@ -91,6 +91,14 @@ class TestLogPrism(unittest.TestCase):
             self.assertEqual(main(["fields", str(SAMPLE)]), 0)
         self.assertEqual(out.getvalue().strip().splitlines(), ["latency_ms", "level", "msg", "ts"])
 
+    def test_tail_command(self) -> None:
+        out = io.StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(main(["tail", str(SAMPLE), "-n", "2"]), 0)
+        lines = out.getvalue().strip().splitlines()
+        self.assertEqual(len(lines), 2)
+        self.assertIn("timeout calling worker", lines[-1])
+
 
 if __name__ == "__main__":
     unittest.main()
