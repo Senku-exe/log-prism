@@ -111,6 +111,12 @@ class TestLogPrism(unittest.TestCase):
         self.assertEqual(len(lines), 2)
         self.assertIn("request ok", lines[0])
 
+    def test_levels_command(self) -> None:
+        out = io.StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(main(["levels", str(SAMPLE)]), 0)
+        self.assertEqual(out.getvalue().strip().splitlines(), ["error", "info", "warn"])
+
 
 if __name__ == "__main__":
     unittest.main()

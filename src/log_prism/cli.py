@@ -50,6 +50,9 @@ def build_parser() -> argparse.ArgumentParser:
     head_p = sub.add_parser("head", help="Print the first N JSONL records.")
     head_p.add_argument("log_file", help="Path to JSONL/NDJSON log file.")
     head_p.add_argument("-n", "--lines", type=int, default=10, help="Number of leading records.")
+
+    lvl_p = sub.add_parser("levels", help="List sorted unique log severity levels.")
+    lvl_p.add_argument("log_file", help="Path to JSONL/NDJSON log file.")
     return parser
 
 
@@ -145,6 +148,13 @@ def main(argv: Sequence[str] | None = None) -> int:
             n = max(0, args.lines)
             for rec in records[:n]:
                 print(json.dumps(rec, sort_keys=True))
+            return 0
+
+        if args.command == "levels":
+            records, _ = load_jsonl(args.log_file)
+            levels = sorted({str(rec.get("level", "unknown")).lower() for rec in records})
+            for lvl in levels:
+                print(lvl)
             return 0
     except LogError as exc:
         print(f"error: {exc}", file=sys.stderr)
