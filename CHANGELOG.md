@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.5.0] - 2026-12-23
+
+### Added
+- `head`, `levels`, `errors`, `unique`, `has-field`, `error-count`, and `warn-count` subcommands.
+- `--format json` on `levels`, plus `--version` flag.
+
 ## [0.4.0] - 2026-12-22
 
 ### Added
