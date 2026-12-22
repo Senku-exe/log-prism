@@ -73,6 +73,12 @@ class TestLogPrism(unittest.TestCase):
         self.assertIn("### log-prism summary", out.getvalue())
         self.assertIn("| `error` | 1 |", out.getvalue())
 
+    def test_count_command(self) -> None:
+        out = io.StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(main(["count", str(SAMPLE), "--level", "info"]), 0)
+        self.assertEqual(out.getvalue().strip(), "2")
+
 
 if __name__ == "__main__":
     unittest.main()
