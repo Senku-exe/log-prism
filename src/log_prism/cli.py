@@ -27,7 +27,7 @@ def build_parser() -> argparse.ArgumentParser:
     summ.add_argument("log_file", help="Path to JSONL/NDJSON log file.")
     summ.add_argument("--latency-field", default="latency_ms", help="Numeric latency field name.")
     summ.add_argument("--max-error-rate", type=float, default=None, help="Fail with exit 1 if error rate (0.0-1.0) exceeds threshold.")
-    summ.add_argument("--format", choices=("text", "json"), default="text", help="Output format.")
+    summ.add_argument("--format", choices=("text", "json", "markdown"), default="text", help="Output format.")
     summ.add_argument("--strict", action="store_true", help="Fail on malformed JSON lines.")
     return parser
 
@@ -47,6 +47,27 @@ def main(argv: Sequence[str] | None = None) -> int:
             summary = summarize_records(records, skipped_invalid=skipped, latency_field=args.latency_field)
             if args.format == "json":
                 print(json.dumps(summary.to_dict(), indent=2, sort_keys=True))
+            elif args.format == "markdown":
+                lines = [
+                    "### log-prism summary",
+                    "",
+                    f"- **Records:** {summary.total} (skipped {summary.skipped_invalid})",
+                    f"- **Error rate:** {summary.error_rate * 100:.2f}% ({summary.error_count}/{summary.total})",
+                    "",
+                    "| Level | Count |",
+                    "| :--- | ---: |",
+                ]
+                for lvl, count in sorted(summary.levels.items()):
+                    lines.append(f"| `{lvl}` | {count} |")
+                if summary.latency_stats:
+                    st = summary.latency_stats
+                    lines.extend(
+                        [
+                            "",
+                            f"**{summary.latency_field}:** p50=`{st['p50']:.2f}` p95=`{st['p95']:.2f}` p99=`{st['p99']:.2f}`",
+                        ]
+                    )
+                print("\n".join(lines))
             else:
                 print(f"log-prism summary: {summary.total} records (skipped {summary.skipped_invalid})")
                 print(f"  error_rate : {summary.error_rate * 100:.2f}% ({summary.error_count}/{summary.total})")
