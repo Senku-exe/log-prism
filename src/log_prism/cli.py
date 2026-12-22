@@ -7,6 +7,7 @@ import json
 import sys
 from typing import Sequence
 
+from . import __version__
 from .core import LogError, filter_records, load_jsonl, summarize_records
 
 
@@ -15,6 +16,7 @@ def build_parser() -> argparse.ArgumentParser:
         prog="log-prism",
         description="Zero-dependency JSONL/NDJSON structured log analyzer.",
     )
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
 
     flt = sub.add_parser("filter", help="Filter JSONL log lines by level or substring.")
