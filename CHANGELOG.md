@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.0] - 2026-12-22
+
+### Added
+- `--format markdown` output on `log-prism summary`.
+- `log-prism count <file> [--level] [--contains]` command.
+- `log-prism top-errors <file> [--limit N]` command.
+- `CONTRIBUTING.md` and `SECURITY.md`.
+
 ## [0.2.0] - 2026-12-22
 
 ### Added
