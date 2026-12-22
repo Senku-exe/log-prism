@@ -70,6 +70,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     ec_p = sub.add_parser("error-count", help="Print the count of error/fatal/critical records.")
     ec_p.add_argument("log_file", help="Path to JSONL/NDJSON log file.")
+
+    wc_p = sub.add_parser("warn-count", help="Print the count of warn/warning records.")
+    wc_p.add_argument("log_file", help="Path to JSONL/NDJSON log file.")
     return parser
 
 
@@ -198,6 +201,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.command == "error-count":
             records, _ = load_jsonl(args.log_file)
             print(sum(1 for rec in records if str(rec.get("level", "")).lower() in ("error", "fatal", "critical")))
+            return 0
+
+        if args.command == "warn-count":
+            records, _ = load_jsonl(args.log_file)
+            print(sum(1 for rec in records if str(rec.get("level", "")).lower() in ("warn", "warning")))
             return 0
     except LogError as exc:
         print(f"error: {exc}", file=sys.stderr)
