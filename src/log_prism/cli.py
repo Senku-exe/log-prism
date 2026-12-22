@@ -41,6 +41,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     fld = sub.add_parser("fields", help="List unique field names present across JSONL records.")
     fld.add_argument("log_file", help="Path to JSONL/NDJSON log file.")
+
+    tail_p = sub.add_parser("tail", help="Print the last N JSONL records.")
+    tail_p.add_argument("log_file", help="Path to JSONL/NDJSON log file.")
+    tail_p.add_argument("-n", "--lines", type=int, default=10, help="Number of trailing records.")
     return parser
 
 
@@ -118,6 +122,13 @@ def main(argv: Sequence[str] | None = None) -> int:
             keys = sorted({k for rec in records for k in rec.keys()})
             for key in keys:
                 print(key)
+            return 0
+
+        if args.command == "tail":
+            records, _ = load_jsonl(args.log_file)
+            n = max(0, args.lines)
+            for rec in (records[-n:] if n else []):
+                print(json.dumps(rec, sort_keys=True))
             return 0
     except LogError as exc:
         print(f"error: {exc}", file=sys.stderr)
