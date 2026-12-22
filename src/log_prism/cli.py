@@ -38,6 +38,7 @@ def build_parser() -> argparse.ArgumentParser:
     top = sub.add_parser("top-errors", help="Group and rank the most frequent error messages.")
     top.add_argument("log_file", help="Path to JSONL/NDJSON log file.")
     top.add_argument("--limit", type=int, default=10, help="Maximum unique messages to display.")
+    top.add_argument("--format", choices=("text", "json"), default="text", help="Output format.")
 
     fld = sub.add_parser("fields", help="List unique field names present across JSONL records.")
     fld.add_argument("log_file", help="Path to JSONL/NDJSON log file.")
@@ -113,8 +114,12 @@ def main(argv: Sequence[str] | None = None) -> int:
                 if lvl in ("error", "fatal", "critical"):
                     msg = str(rec.get("msg") or rec.get("message") or "(no message)")
                     counts[msg] = counts.get(msg, 0) + 1
-            for msg, n in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))[: max(0, args.limit)]:
-                print(f"{n:>4}  {msg}")
+            ranked = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))[: max(0, args.limit)]
+            if args.format == "json":
+                print(json.dumps([{"message": m, "count": n} for m, n in ranked], indent=2))
+            else:
+                for msg, n in ranked:
+                    print(f"{n:>4}  {msg}")
             return 0
 
         if args.command == "fields":

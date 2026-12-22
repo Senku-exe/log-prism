@@ -84,6 +84,10 @@ class TestLogPrism(unittest.TestCase):
         with redirect_stdout(out):
             self.assertEqual(main(["top-errors", str(SAMPLE), "--limit", "5"]), 0)
         self.assertIn("timeout calling worker", out.getvalue())
+        out_j = io.StringIO()
+        with redirect_stdout(out_j):
+            self.assertEqual(main(["top-errors", str(SAMPLE), "--format", "json"]), 0)
+        self.assertEqual(json.loads(out_j.getvalue())[0]["count"], 1)
 
     def test_fields_command(self) -> None:
         out = io.StringIO()
