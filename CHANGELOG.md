@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0] - 2026-12-22
+
+### Added
+- `log-prism fields <file>` listing unique JSON keys.
+- `log-prism tail <file> [-n N]` showing latest records.
+- `--format json` output on `top-errors`.
+
 ## [0.3.0] - 2026-12-22
 
 ### Added
