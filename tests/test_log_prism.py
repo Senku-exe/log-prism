@@ -60,6 +60,12 @@ class TestLogPrism(unittest.TestCase):
             with self.assertRaises(LogError):
                 load_jsonl(bad, strict=True)
 
+    def test_summary_max_error_rate_gate(self) -> None:
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(main(["summary", str(SAMPLE), "--max-error-rate", "0.5"]), 0)
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(main(["summary", str(SAMPLE), "--max-error-rate", "0.1"]), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

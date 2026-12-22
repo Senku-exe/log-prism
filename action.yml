@@ -1,0 +1,35 @@
+name: "log-prism Summary"
+description: "Summarize JSONL/NDJSON logs and enforce an optional max error-rate threshold."
+author: "Senku.exe"
+
+branding:
+  icon: "list"
+  color: "blue"
+
+inputs:
+  log-file:
+    description: "Path to JSONL/NDJSON log file."
+    required: true
+  max-error-rate:
+    description: "Optional max error rate threshold between 0.0 and 1.0."
+    required: false
+    default: ""
+
+runs:
+  using: "composite"
+  steps:
+    - name: Install log-prism
+      shell: bash
+      run: python3 -m pip install "${{ github.action_path }}"
+
+    - name: Run log summary
+      shell: bash
+      env:
+        INPUT_LOG_FILE: ${{ inputs.log-file }}
+        INPUT_MAX_ERR: ${{ inputs.max-error-rate }}
+      run: |
+        args=(summary "$INPUT_LOG_FILE" --format json)
+        if [ -n "$INPUT_MAX_ERR" ]; then
+          args+=(--max-error-rate "$INPUT_MAX_ERR")
+        fi
+        log-prism "${args[@]}"

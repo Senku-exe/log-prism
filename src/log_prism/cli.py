@@ -26,6 +26,7 @@ def build_parser() -> argparse.ArgumentParser:
     summ = sub.add_parser("summary", help="Summarize levels, error rate, and latency percentiles.")
     summ.add_argument("log_file", help="Path to JSONL/NDJSON log file.")
     summ.add_argument("--latency-field", default="latency_ms", help="Numeric latency field name.")
+    summ.add_argument("--max-error-rate", type=float, default=None, help="Fail with exit 1 if error rate (0.0-1.0) exceeds threshold.")
     summ.add_argument("--format", choices=("text", "json"), default="text", help="Output format.")
     summ.add_argument("--strict", action="store_true", help="Fail on malformed JSON lines.")
     return parser
@@ -57,6 +58,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                         f"  {summary.latency_field}: p50={st['p50']:.2f} p95={st['p95']:.2f} "
                         f"p99={st['p99']:.2f} min={st['min']:.2f} max={st['max']:.2f}"
                     )
+            if args.max_error_rate is not None and summary.error_rate > args.max_error_rate:
+                return 1
             return 0
     except LogError as exc:
         print(f"error: {exc}", file=sys.stderr)
