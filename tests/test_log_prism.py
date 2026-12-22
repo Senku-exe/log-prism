@@ -155,6 +155,12 @@ class TestLogPrism(unittest.TestCase):
         self.assertEqual(ctx.exception.code, 0)
         self.assertIn("log-prism", out.getvalue())
 
+    def test_warn_count_command(self) -> None:
+        out = io.StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(main(["warn-count", str(SAMPLE)]), 0)
+        self.assertEqual(out.getvalue().strip(), "1")
+
 
 if __name__ == "__main__":
     unittest.main()
