@@ -1,0 +1,64 @@
+"""Command-line interface for log-prism."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from typing import Sequence
+
+from .core import LogError, filter_records, load_jsonl, summarize_records
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="log-prism",
+        description="Zero-dependency JSONL/NDJSON structured log analyzer.",
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    flt = sub.add_parser("filter", help="Filter JSONL log lines by level or substring.")
+    flt.add_argument("log_file", help="Path to JSONL/NDJSON log file.")
+    flt.add_argument("--level", default=None, help="Match severity level (case-insensitive).")
+    flt.add_argument("--contains", default=None, help="Case-insensitive substring match.")
+    flt.add_argument("--strict", action="store_true", help="Fail on malformed JSON lines.")
+
+    summ = sub.add_parser("summary", help="Summarize levels, error rate, and latency percentiles.")
+    summ.add_argument("log_file", help="Path to JSONL/NDJSON log file.")
+    summ.add_argument("--latency-field", default="latency_ms", help="Numeric latency field name.")
+    summ.add_argument("--format", choices=("text", "json"), default="text", help="Output format.")
+    summ.add_argument("--strict", action="store_true", help="Fail on malformed JSON lines.")
+    return parser
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    try:
+        if args.command == "filter":
+            records, _ = load_jsonl(args.log_file, strict=args.strict)
+            matched = filter_records(records, level=args.level, contains=args.contains)
+            for rec in matched:
+                print(json.dumps(rec, sort_keys=True))
+            return 0
+
+        if args.command == "summary":
+            records, skipped = load_jsonl(args.log_file, strict=args.strict)
+            summary = summarize_records(records, skipped_invalid=skipped, latency_field=args.latency_field)
+            if args.format == "json":
+                print(json.dumps(summary.to_dict(), indent=2, sort_keys=True))
+            else:
+                print(f"log-prism summary: {summary.total} records (skipped {summary.skipped_invalid})")
+                print(f"  error_rate : {summary.error_rate * 100:.2f}% ({summary.error_count}/{summary.total})")
+                for lvl, count in sorted(summary.levels.items()):
+                    print(f"  level.{lvl:<8}: {count}")
+                if summary.latency_stats:
+                    st = summary.latency_stats
+                    print(
+                        f"  {summary.latency_field}: p50={st['p50']:.2f} p95={st['p95']:.2f} "
+                        f"p99={st['p99']:.2f} min={st['min']:.2f} max={st['max']:.2f}"
+                    )
+            return 0
+    except LogError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    return 2

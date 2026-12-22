@@ -1,0 +1,65 @@
+"""Unit tests for log-prism."""
+
+from __future__ import annotations
+
+import io
+import json
+import sys
+import tempfile
+import unittest
+from contextlib import redirect_stdout
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SRC = ROOT / "src"
+if str(SRC) not in sys.path:
+    sys.path.insert(0, str(SRC))
+
+from log_prism.cli import main
+from log_prism.core import LogError, filter_records, load_jsonl, summarize_records
+
+SAMPLE = ROOT / "examples" / "sample.jsonl"
+
+
+class TestLogPrism(unittest.TestCase):
+    def test_load_and_filter(self) -> None:
+        records, skipped = load_jsonl(SAMPLE)
+        self.assertEqual(skipped, 0)
+        self.assertEqual(len(records), 4)
+        errs = filter_records(records, level="error")
+        self.assertEqual(len(errs), 1)
+        self.assertIn("timeout", errs[0]["msg"])
+
+    def test_summary_stats(self) -> None:
+        records, skipped = load_jsonl(SAMPLE)
+        summary = summarize_records(records, skipped_invalid=skipped)
+        self.assertEqual(summary.error_count, 1)
+        self.assertAlmostEqual(summary.error_rate, 0.25)
+        assert summary.latency_stats is not None
+        self.assertAlmostEqual(summary.latency_stats["max"], 240.0)
+
+    def test_cli_summary_and_filter(self) -> None:
+        out = io.StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(main(["summary", str(SAMPLE), "--format", "json"]), 0)
+        data = json.loads(out.getvalue())
+        self.assertEqual(data["total"], 4)
+
+        out = io.StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(main(["filter", str(SAMPLE), "--contains", "upstream"]), 0)
+        self.assertIn("retrying upstream", out.getvalue())
+
+    def test_strict_invalid_json_raises(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            bad = Path(tmp) / "bad.jsonl"
+            bad.write_text('{"ok": true}\nnot-json\n', encoding="utf-8")
+            recs, skipped = load_jsonl(bad)
+            self.assertEqual(len(recs), 1)
+            self.assertEqual(skipped, 1)
+            with self.assertRaises(LogError):
+                load_jsonl(bad, strict=True)
+
+
+if __name__ == "__main__":
+    unittest.main()
